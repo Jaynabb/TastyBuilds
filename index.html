@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TastyBuilds - AI Voice Order Agents for Restaurants</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0a0a;
+            color: white;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Animated gradient background */
+        .bg-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 50%, #1a1a1a 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 20s linear infinite;
+        }
+
+        @keyframes float {
+            from {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            to {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 50px;
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: #ffffff;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo::before {
+            content: "🎯";
+            font-size: 28px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover {
+            color: #ffffff;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 0 50px;
+            position: relative;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            animation: fadeInUp 1s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero h1 {
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 800;
+            margin-bottom: 30px;
+            color: #ffffff;
+            line-height: 1.1;
+        }
+
+        .hero p {
+            font-size: 1.4rem;
+            margin-bottom: 40px;
+            color: rgba(255, 255, 255, 0.9);
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 35px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #ffffff;
+            color: #000000;
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 255, 255, 0.3);
+            background: #f0f0f0;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Features Section */
+        .features {
+            padding: 100px 50px;
+            background: rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 60px;
+            color: #ffffff;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 40px;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #ffffff;
+        }
+
+        .feature-card p {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+        }
+
+        /* Contact Section */
+        .contact {
+            padding: 100px 50px;
+            text-align: center;
+        }
+
+        .contact-content {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .contact h2 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: #ffffff;
+        }
+
+        .contact-form {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            margin: 40px auto 0;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #ffffff;
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-align: left;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #ffffff;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        .form-submit {
+            width: 100%;
+            background: #ffffff;
+            color: #000000;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .form-submit:hover {
+            background: #f0f0f0;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.2);
+        }
+
+        .form-submit:disabled {
+            background: rgba(255, 255, 255, 0.5);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .success-message {
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid rgba(0, 255, 0, 0.3);
+            color: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            display: none;
+            margin-top: 20px;
+        }
+
+        .success-message h3 {
+            color: #00ff00;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        /* Privacy Policy Section */
+        .privacy-policy {
+            padding: 100px 50px;
+            background: rgba(0, 0, 0, 0.2);
+            display: none;
+        }
+
+        .privacy-policy.active {
+            display: block;
+        }
+
+        /* Terms of Service Section */
+        .terms-of-service {
+            padding: 100px 50px;
+            background: rgba(0, 0, 0, 0.2);
+            display: none;
+        }
+
+        .terms-of-service.active {
+            display: block;
+        }
+
+        .privacy-content, .terms-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .privacy-policy h2, .terms-of-service h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            text-align: center;
+            color: #ffffff;
+        }
+
+        .privacy-section, .terms-section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        .privacy-section h3, .terms-section h3 {
+            color: #ffffff;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .privacy-section p, .terms-section p {
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.7;
+            margin-bottom: 15px;
+        }
+
+        .privacy-section ul, .terms-section ul {
+            color: rgba(255, 255, 255, 0.9);
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        .privacy-section li, .terms-section li {
+            margin-bottom: 8px;
+        }
+
+        .back-to-main {
+            background: #ffffff;
+            color: #000000;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .back-to-main:hover {
+            background: #f0f0f0;
+            transform: translateY(-2px);
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 40px 50px;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        footer p {
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 20px;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .footer-links a {
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            cursor: pointer;
+        }
+
+        .footer-links a:hover {
+            color: #cccccc;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            header {
+                padding: 15px 20px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .hero {
+                padding: 0 20px;
+            }
+
+            .features, .contact {
+                padding: 60px 20px;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .contact-form {
+                padding: 30px 20px;
+            }
+        }
+
+        /* Smooth scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Section visibility animation */
+        .section {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-gradient"></div>
+    <div class="particles"></div>
+
+    <header>
+        <nav>
+            <a href="#" class="logo">TastyBuilds</a>
+            <ul class="nav-links">
+                <li><a onclick="scrollToSection('features')">Features</a></li>
+                <li><a onclick="showPrivacyPolicy()">Privacy Policy</a></li>
+                <li><a onclick="showTermsOfService()">Terms of Service</a></li>
+                <li><a onclick="scrollToSection('contact')">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main id="main-content">
+        <section class="hero">
+            <div class="hero-content">
+                <h1>AI Voice Agents for Restaurants</h1>
+                <p>Transform your restaurant's phone ordering with intelligent AI agents that handle calls seamlessly, letting your staff focus on in-house customers while capturing every order opportunity.</p>
+                <div class="cta-buttons">
+                    <a onclick="scrollToSection('contact')" class="btn btn-primary">Get Started Today</a>
+                    <a onclick="scrollToSection('features')" class="btn btn-secondary">Learn More</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="features" class="features section">
+            <div class="container">
+                <h2 class="section-title">Why Choose TastyBuilds?</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <span class="feature-icon">👥</span>
+                        <h3>Staff Focus on In-House Service</h3>
+                        <p>Free your team from phone interruptions so they can provide exceptional service to dining customers, improving both efficiency and customer satisfaction.</p>
+                    </div>
+                    <div class="feature-card">
+                        <span class="feature-icon">⏰</span>
+                        <h3>Peak Hour Game Changer</h3>
+                        <p>Handle the dinner rush without overwhelmed staff juggling phones and tables. Process multiple orders simultaneously while maintaining quality service.</p>
+                    </div>
+                    <div class="feature-card">
+                        <span class="feature-icon">📱</span>
+                        <h3>Instant Order Confirmations</h3>
+                        <p>Customers receive immediate SMS confirmations with order details, pickup times, and restaurant information for a seamless experience.</p>
+                    </div>
+                    <div class="feature-card">
+                        <span class="feature-icon">📞</span>
+                        <h3>Never Miss an Order</h3>
+                        <p>Capture every call even during busy periods when staff can't answer. Turn missed opportunities into confirmed orders and increased revenue.</p>
+                    </div>
+                    <div class="feature-card">
+                        <span class="feature-icon">✅</span>
+                        <h3>Perfect Order Accuracy</h3>
+                        <p>Eliminate miscommunication and order errors with AI that understands your menu, asks clarifying questions, and confirms every detail.</p>
+                    </div>
+                    <div class="feature-card">
+                        <span class="feature-icon">💰</span>
+                        <h3>Reduce Labor Costs</h3>
+                        <p>Optimize staffing by removing phone duty from your team's responsibilities. Focus labor on food prep, service, and customer experience where it matters most.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" class="contact section">
+            <div class="container">
+                <div class="contact-content">
+                    <h2>Get Started with TastyBuilds</h2>
+                    <p>Join hundreds of restaurants already using AI voice agents. Fill out the form below and we'll get you set up quickly.</p>
+                    
+                    <form class="contact-form" id="leadForm">
+                        <div class="form-group">
+                            <label for="name">Name *</label>
+                            <input type="text" id="name" name="name" required placeholder="Your Full Name">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="restaurantName">Restaurant Name *</label>
+                            <input type="text" id="restaurantName" name="restaurantName" required placeholder="Your Restaurant Name">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email">Email Address *</label>
+                            <input type="email" id="email" name="email" required placeholder="your@email.com">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="phone">Phone Number *</label>
+                            <input type="tel" id="phone" name="phone" required placeholder="(555) 123-4567">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="bestTime">Best Time to Reach You by Phone</label>
+                            <select id="bestTime" name="bestTime">
+                                <option value="">Select Time</option>
+                                <option value="morning">Morning (9am - 12pm)</option>
+                                <option value="afternoon">Afternoon (12pm - 5pm)</option>
+                                <option value="evening">Evening (5pm - 8pm)</option>
+                                <option value="anytime">Anytime</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="avgCalls">Average Phone Calls per Day</label>
+                            <select id="avgCalls" name="avgCalls">
+                                <option value="">Select Range</option>
+                                <option value="1-10">1-10 calls</option>
+                                <option value="11-25">11-25 calls</option>
+                                <option value="26-50">26-50 calls</option>
+                                <option value="51-100">51-100 calls</option>
+                                <option value="100+">100+ calls</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="challenges">Phone Order Challenges (Optional)</label>
+                            <textarea id="challenges" name="challenges" placeholder="Tell us about any issues you face with phone orders (missed calls, busy staff, order errors, etc.)"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="form-submit">Get Started with TastyBuilds</button>
+                    </form>
+                    
+                    <div class="success-message" id="successMessage">
+                        <h3>Thank You!</h3>
+                        <p>We've received your information and will contact you within 24 hours to discuss how TastyBuilds can transform your restaurant's phone ordering.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <section id="privacy-policy" class="privacy-policy">
+        <div class="container">
+            <div class="privacy-content">
+                <button class="back-to-main" onclick="showMainPage()">← Back to Main</button>
+                <h2>Privacy Policy – TastyBuilds</h2>
+                <div class="privacy-section">
+                    <p><strong>Effective Date:</strong> August 2, 2025</p>
+                    <p>TastyBuilds ("we," "our," or "us") respects your privacy and is committed to protecting the information you share with us. This Privacy Policy outlines how we collect, use, and protect the phone numbers and other information you provide when placing an order.</p>
+                </div>
+                
+                <div class="privacy-section">
+                    <h3>1. Information We Collect</h3>
+                    <p>When you place an order through TastyBuilds, we may collect:</p>
+                    <ul>
+                        <li>Your phone number</li>
+                        <li>Order details (e.g., menu items, restaurant location, pickup/delivery preferences)</li>
+                        <li>Call recording data (for quality assurance and service improvement)</li>
+                    </ul>
+                </div>
+                
+                <div class="privacy-section">
+                    <h3>2. How We Use Your Information</h3>
+                    <p>We use your phone number and order information to:</p>
+                    <ul>
+                        <li>Send order confirmations or updates via text</li>
+                        <li>Notify you about promotions and offers from the restaurant</li>
+                        <li>Improve the ordering experience through service analytics</li>
+                    </ul>
+                </div>
+                
+                <div class="privacy-section">
+                    <h3>3. Promotional Messaging</h3>
+                    <p>We may occasionally send promotional texts or updates on behalf of the restaurant. You can opt out at any time by replying "STOP" to any message.</p>
+                </div>
+                
+                <div class="privacy-section">
+                    <h3>4. Data Security</h3>
+                    <p>We implement reasonable security measures to protect your information. However, no transmission method is 100% secure. Use of our service is at your own risk.</p>
+                </div>
+                
+                <div class="privacy-section">
+                    <h3>5. Sharing Your Information</h3>
+                    <p>We do <strong>not</strong> sell your personal information. Your data is only shared with:</p>
+                    <ul>
+                        <li>The restaurant fulfilling your order</li>
+                        <li>Third-party services that help us operate TastyBuilds (e.g., SMS platforms)</li>
+                    </ul>
+                </div>
+                
+                <div class="privacy-section">
+                    <h3>6. Opt-Out Options</h3>
+                    <p>To opt out of promotional texts, reply "STOP." You'll still receive messages related to your order unless you request otherwise.</p>
+                </div>
+                
+                <div class="privacy-section">
+                    <h3>7. Updates to This Policy</h3>
+                    <p>We may update this Privacy Policy from time to time. Continued use of our service after changes implies acceptance of the updated policy.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="terms-of-service" class="terms-of-service">
+        <div class="container">
+            <div class="terms-content">
+                <button class="back-to-main" onclick="showMainPage()">← Back to Main</button>
+                <h2>Terms of Service – TastyBuilds</h2>
+                <div class="terms-section">
+                    <p><strong>Effective Date:</strong> August 2, 2025</p>
+                    <p>These Terms of Service ("Terms") govern your use of TastyBuilds, our AI-powered voice ordering system. By using TastyBuilds, you agree to these Terms.</p>
+                </div>
+                
+                <div class="terms-section">
+                    <h3>1. Using the Service</h3>
+                    <p>TastyBuilds lets you place orders by phone using our AI system. By using the service, you agree to:</p>
+                    <ul>
+                        <li>Provide accurate and up-to-date information when placing an order.</li>
+                        <li>Allow your phone number to be used for order-related messages and optional promotional offers.</li>
+                    </ul>
+                </div>
+                
+                <div class="terms-section">
+                    <h3>2. Text Messages</h3>
+                    <p>By using TastyBuilds, you consent to receive:</p>
+                    <ul>
+                        <li>Text messages confirming your order</li>
+                        <li>Promotional texts from the restaurant (you can reply "STOP" at any time to opt out)</li>
+                    </ul>
+                </div>
+                
+                <div class="terms-section">
+                    <h3>3. Call Recording</h3>
+                    <p>Calls may be recorded for quality and training purposes. Recordings are stored securely and used only to improve our service.</p>
+                </div>
+                
+                <div class="terms-section">
+                    <h3>4. Service Availability</h3>
+                    <p>We strive to keep TastyBuilds running smoothly, but there may be occasional interruptions. We reserve the right to modify, suspend, or discontinue any part of the service at any time.</p>
+                </div>
+                
+                <div class="terms-section">
+                    <h3>5. Limitation of Liability</h3>
+                    <p>TastyBuilds is not responsible for:</p>
+                    <ul>
+                        <li>Restaurant delays or mistakes in preparing orders</li>
+                        <li>Incorrect information provided by the customer</li>
+                        <li>Any issues resulting from use of the service</li>
+                    </ul>
+                </div>
+                
+                <div class="terms-section">
+                    <h3>6. Updates to the Terms</h3>
+                    <p>We may update these Terms at any time. If we do, we'll post the changes here. Continued use means you agree to the updated version.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="footer-links">
+                <a onclick="showPrivacyPolicy()">Privacy Policy</a>
+                <a onclick="showTermsOfService()">Terms of Service</a>
+                <a onclick="scrollToContact()">Contact Us</a>
+            </div>
+            <p>&copy; 2025 TastyBuilds. All rights reserved. | Transforming restaurant ordering with AI voice technology.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Scroll to contact form
+        function scrollToContact() {
+            // First ensure we're on the main page
+            if (!document.getElementById('main-content').style.display || document.getElementById('main-content').style.display === 'none') {
+                showMainPage();
+                // Wait for page to show, then scroll
+                setTimeout(() => {
+                    scrollToSection('contact');
+                }, 100);
+            } else {
+                scrollToSection('contact');
+            }
+        }
+
+        // Smooth scrolling function
+        function scrollToSection(sectionId) {
+            document.getElementById(sectionId).scrollIntoView({
+                behavior: 'smooth'
+            });
+        }
+
+        // Create floating particles
+        function createParticles() {
+            const particlesContainer = document.querySelector('.particles');
+            const particleCount = 50;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                const size = Math.random() * 4 + 1;
+                const left = Math.random() * 100;
+                const delay = Math.random() * 20;
+                
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = left + '%';
+                particle.style.animationDelay = delay + 's';
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Intersection Observer for animations
+        function setupAnimations() {
+            const sections = document.querySelectorAll('.section');
+            const observer = new IntersectionObserver(
+                (entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                        }
+                    });
+                },
+                { threshold: 0.1 }
+            );
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+        }
+
+        // Header scroll effect
+        function setupHeaderScroll() {
+            const header = document.querySelector('header');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 100) {
+                    header.style.background = 'rgba(0, 0, 0, 0.4)';
+                } else {
+                    header.style.background = 'rgba(0, 0, 0, 0.2)';
+                }
+            });
+        }
+
+        // Show/hide privacy policy
+        function showPrivacyPolicy() {
+            document.getElementById('main-content').style.display = 'none';
+            document.querySelector('.terms-of-service').classList.remove('active');
+            document.querySelector('.privacy-policy').classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // Show/hide terms of service
+        function showTermsOfService() {
+            document.getElementById('main-content').style.display = 'none';
+            document.querySelector('.privacy-policy').classList.remove('active');
+            document.querySelector('.terms-of-service').classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function showMainPage() {
+            document.getElementById('main-content').style.display = 'block';
+            document.querySelector('.privacy-policy').classList.remove('active');
+            document.querySelector('.terms-of-service').classList.remove('active');
+            window.scrollTo(0, 0);
+        }
+
+        // Form submission handling
+        function handleFormSubmission() {
+            const form = document.getElementById('leadForm');
+            const successMessage = document.getElementById('successMessage');
+            
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Get form data
+                const formData = new FormData(form);
+                const data = Object.fromEntries(formData);
+                
+                // Basic validation
+                if (!data.name || !data.restaurantName || !data.email || !data.phone) {
+                    alert('Please fill in all required fields.');
+                    return;
+                }
+                
+                // Disable submit button
+                const submitBtn = form.querySelector('.form-submit');
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Submitting...';
+                
+                // Simulate form submission (replace with actual API call)
+                setTimeout(() => {
+                    // Hide form and show success message
+                    form.style.display = 'none';
+                    successMessage.style.display = 'block';
+                    
+                    // Log form data (for development - remove in production)
+                    console.log('Form submitted:', data);
+                    
+                    // In production, you would send this data to your backend:
+                    // fetch('/api/leads', {
+                    //     method: 'POST',
+                    //     headers: { 'Content-Type': 'application/json' },
+                    //     body: JSON.stringify(data)
+                    // }).then(response => response.json())
+                    //   .then(data => {
+                    //       if (data.success) {
+                    //           form.style.display = 'none';
+                    //           successMessage.style.display = 'block';
+                    //       }
+                    //   })
+                    //   .catch(error => {
+                    //       console.error('Error:', error);
+                    //       alert('There was an error submitting your form. Please try again.');
+                    //       submitBtn.disabled = false;
+                    //       submitBtn.textContent = 'Get Started with TastyBuilds';
+                    //   });
+                }, 1500);
+            });
+        }
+
+        // Phone number formatting
+        function formatPhoneNumber() {
+            const phoneInput = document.getElementById('phone');
+            phoneInput.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                if (value.length >= 10) {
+                    value = value.substring(0, 10);
+                    value = `(${value.substring(0, 3)}) ${value.substring(3, 6)}-${value.substring(6)}`;
+                } else if (value.length >= 6) {
+                    value = `(${value.substring(0, 3)}) ${value.substring(3, 6)}-${value.substring(6)}`;
+                } else if (value.length >= 3) {
+                    value = `(${value.substring(0, 3)}) ${value.substring(3)}`;
+                }
+                e.target.value = value;
+            });
+        }
+
+        // Add smooth reveal animations for feature cards
+        function setupFeatureAnimations() {
+            const cards = document.querySelectorAll('.feature-card');
+            const observer = new IntersectionObserver(
+                (entries) => {
+                    entries.forEach((entry, index) => {
+                        if (entry.isIntersecting) {
+                            setTimeout(() => {
+                                entry.target.style.opacity = '1';
+                                entry.target.style.transform = 'translateY(0)';
+                            }, index * 100);
+                        }
+                    });
+                },
+                { threshold: 0.1 }
+            );
+
+            cards.forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(30px)';
+                card.style.transition = 'all 0.6s ease';
+                observer.observe(card);
+            });
+        }
+
+        // Add typing effect to hero text
+        function setupTypingEffect() {
+            const heroTitle = document.querySelector('.hero h1');
+            const originalText = heroTitle.textContent;
+            heroTitle.textContent = '';
+            
+            let i = 0;
+            const typeWriter = () => {
+                if (i < originalText.length) {
+                    heroTitle.textContent += originalText.charAt(i);
+                    i++;
+                    setTimeout(typeWriter, 50);
+                }
+            };
+            
+            // Start typing effect after a short delay
+            setTimeout(typeWriter, 500);
+        }
+
+        // Initialize everything
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            setupAnimations();
+            setupHeaderScroll();
+            handleFormSubmission();
+            formatPhoneNumber();
+            setupFeatureAnimations();
+            setupTypingEffect();
+        });
+
+        // Add some interactive hover effects
+        document.addEventListener('DOMContentLoaded', () => {
+            // Add hover effect to CTA buttons
+            const ctaButtons = document.querySelectorAll('.btn');
+            ctaButtons.forEach(btn => {
+                btn.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-3px) scale(1.05)';
+                });
+                
+                btn.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+
+            // Add parallax effect to hero section
+            window.addEventListener('scroll', () => {
+                const scrolled = window.pageYOffset;
+                const heroContent = document.querySelector('.hero-content');
+                const rate = scrolled * -0.5;
+                
+                if (heroContent && scrolled < window.innerHeight) {
+                    heroContent.style.transform = `translateY(${rate}px)`;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
